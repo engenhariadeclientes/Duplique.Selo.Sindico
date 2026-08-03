@@ -749,6 +749,7 @@ function mostrarResultado() {
       <button class="btn vermelho" id="btn-compartilhar-certificado" onclick="compartilharCertificado()">Compartilhar meu certificado →</button>
     </div>
     <div class="acoes-secundarias">
+      <button class="btn fantasma pequeno" id="btn-compartilhar-instagram" onclick="compartilharInstagram()">Instagram</button>
       <button class="btn fantasma pequeno" onclick="compartilharWhatsapp()">WhatsApp</button>
       <button class="btn fantasma pequeno" onclick="compartilharLinkedin()">LinkedIn</button>
       <button class="btn fantasma pequeno" id="btn-baixar-certificado" onclick="baixarCertificado()">Baixar imagem</button>
@@ -1058,6 +1059,44 @@ function compartilharWhatsapp() {
 function compartilharLinkedin() {
   const url = encodeURIComponent(window.location.href);
   window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${url}`, "_blank");
+}
+
+// O Instagram não aceita link de compartilhamento pré-preenchido vindo de sites externos
+// (diferente do WhatsApp). Por isso: no celular, o menu nativo de compartilhamento já
+// inclui Instagram (Stories/Feed/DM) direto com a imagem; no desktop, baixamos a imagem
+// e abrimos o Instagram pra a pessoa fazer o upload manualmente.
+async function compartilharInstagram() {
+  const btn = document.getElementById("btn-compartilhar-instagram");
+  const textoOriginal = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = "Gerando...";
+
+  try {
+    const blob = await gerarCertificadoBlob();
+    const arquivo = new File([blob], nomeArquivoCertificado(), { type: "image/png" });
+    const dadosCompartilhamento = { files: [arquivo], title: "Selo Síndico de Alta Performance" };
+
+    if (navigator.canShare && navigator.canShare(dadosCompartilhamento)) {
+      await navigator.share(dadosCompartilhamento);
+    } else {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = nomeArquivoCertificado();
+      a.click();
+      URL.revokeObjectURL(url);
+      window.open("https://www.instagram.com/", "_blank");
+      alert("Baixamos seu certificado. Abrimos o Instagram numa nova aba, é só subir a imagem por lá (Stories ou Feed).");
+    }
+  } catch (err) {
+    if (err.name !== "AbortError") {
+      console.error("Não foi possível compartilhar no Instagram:", err);
+      alert("Não foi possível gerar a imagem agora. Tenta novamente em alguns segundos.");
+    }
+  } finally {
+    btn.disabled = false;
+    btn.textContent = textoOriginal;
+  }
 }
 </script>
 </body>
