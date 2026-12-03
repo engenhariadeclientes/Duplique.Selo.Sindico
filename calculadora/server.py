@@ -19,6 +19,11 @@ def logo():
     return send_from_directory(app.root_path, LOGO)
 
 
+@app.route("/banner.webp")
+def banner():
+    return send_from_directory(app.root_path, "banner.webp")
+
+
 @app.route("/submit-lead", methods=["POST"])
 def submit_lead():
     dados = request.get_json(silent=True) or {}
