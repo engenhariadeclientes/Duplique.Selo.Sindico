@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Calculadora do Impacto Financeiro da Inadimplência | Duplique</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --azul-900:#0d2f4f; --azul-500:#2569a0; --azul-300:#3f8fd1; --azul-100:#e8f0f8; --cinza-100:#f5f7f9; --cinza-300:#dfe4e9; --cinza-600:#64707d; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--cinza-100); color:var(--azul-900); font-family:'Inter',sans-serif; }
+  .wrap { max-width:760px; margin:0 auto; padding:0 16px; }
+  header { background:#fff; border-bottom:1px solid var(--cinza-300); padding:16px 0; }
+  header img { height:40px; display:block; }
+  h1, h2, .num { font-family:'Montserrat',sans-serif; }
+  h1 { font-size:30px; line-height:1.2; text-align:center; margin:40px 0 12px; }
+  .lead { text-align:center; color:var(--cinza-600); line-height:1.6; margin:0 0 28px; }
+  .card { background:#fff; border-radius:16px; box-shadow:0 20px 50px rgba(13,47,79,.10); padding:28px; margin-bottom:24px; }
+  label { display:block; font-size:13px; font-weight:700; margin-bottom:7px; }
+  .campo { margin-bottom:18px; }
+  input { width:100%; padding:13px 14px; border:1.5px solid var(--cinza-300); border-radius:9px; font:inherit; color:inherit; }
+  input:focus { outline:none; border-color:var(--azul-500); }
+  button { width:100%; padding:16px; border:0; border-radius:10px; background:linear-gradient(135deg,var(--azul-300),#1f5f96); color:#fff; font:700 16px 'Inter',sans-serif; cursor:pointer; }
+  #erro { display:none; color:#1f5f96; font-size:13px; font-weight:600; margin:12px 0 0; }
+  #resultado { display:none; }
+  .destaque { text-align:center; background:var(--azul-900); color:#fff; border-radius:12px; padding:26px 16px; }
+  .destaque .num { font-size:40px; font-weight:800; margin:6px 0; }
+  .grade { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px; }
+  .item { background:var(--azul-100); border-radius:12px; padding:18px; }
+  .item .num { font-size:24px; font-weight:800; margin-bottom:4px; }
+  .item p, .destaque p { margin:0; font-size:13.5px; line-height:1.5; }
+  .texto { border-left:4px solid var(--azul-300); background:var(--azul-100); border-radius:8px; padding:20px; margin-top:20px; font-size:14.5px; line-height:1.65; }
+  .nota { font-size:12px; color:var(--cinza-600); line-height:1.5; margin:16px 0 0; }
+  .linha { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .opcoes { display:flex; gap:10px; flex-wrap:wrap; }
+  .opcoes label { flex:1; min-width:140px; text-align:center; padding:13px 10px; border:1.5px solid var(--cinza-300); border-radius:9px; cursor:pointer; margin:0; position:relative; }
+  .opcoes label:has(input:checked) { border-color:var(--azul-900); background:var(--azul-100); }
+  .opcoes input { position:absolute; opacity:0; width:1px; height:1px; padding:0; border:0; }
+  .opcoes label:has(input:focus-visible) { outline:2px solid var(--azul-900); }
+  select { width:100%; padding:13px 14px; border:1.5px solid var(--cinza-300); border-radius:9px; font:inherit; color:inherit; background:#fff; }
+  #captura { display:none; }
+  h2 { font-size:21px; margin:0 0 18px; }
+  #erro-lead { display:none; font-size:13px; font-weight:600; margin:12px 0 0; }
+  .seguir { display:block; text-align:center; margin-top:20px; padding:15px; border-radius:10px; background:var(--azul-900); color:#fff; font-weight:700; text-decoration:none; }
+  @media (max-width:560px) { .linha { grid-template-columns:1fr; } }
+  @media (max-width:560px) { .grade { grid-template-columns:1fr; } h1 { font-size:24px; } .card { padding:20px 16px; } .destaque .num { font-size:30px; } }
+</style>
+</head>
+<body>
+<header><div class="wrap"><img src="logo.png" alt="Duplique Santa Catarina" /></div></header>
+
+<main class="wrap">
+  <h1>Calculadora gratuita do impacto financeiro da inadimplência</h1>
+  <p class="lead">Informe os dados do seu condomínio e veja quanto deixa de entrar no caixa.</p>
+
+  <form class="card" id="form">
+    <div class="campo"><label for="unidades">Número de unidades</label><input id="unidades" type="number" min="1" step="1" placeholder="Ex.: 120" /></div>
+    <div class="campo"><label for="taxa">Taxa condominial média por unidade (R$)</label><input id="taxa" type="number" min="0.01" step="0.01" placeholder="Ex.: 500" /></div>
+    <div class="campo"><label for="indice">Inadimplência atual (%)</label><input id="indice" type="number" min="0" max="99.9" step="0.1" placeholder="Ex.: 12" /></div>
+    <div class="campo"><label>Como funciona a cobrança de inadimplentes hoje?</label><div class="opcoes">
+      <label><input type="radio" name="cobranca" value="Cobrança própria" />Cobrança própria</label>
+      <label><input type="radio" name="cobranca" value="Escritório de cobrança terceirizado" />Escritório de cobrança terceirizado</label>
+      <label><input type="radio" name="cobranca" value="Garantia de receita" />Garantia de receita</label>
+    </div></div>
+    <button type="submit">Calcular o impacto</button>
+    <p id="erro">Preencha todos os campos. A inadimplência deve ficar entre 0 e 99,9%.</p>
+  </form>
+
+  <section class="card" id="captura">
+    <div class="destaque"><p>Todo mês deixam de entrar no caixa</p><div class="num" id="previa"></div></div>
+    <form id="form-lead" style="margin-top:24px">
+      <h2>Libere o resultado completo</h2>
+      <div class="campo"><label for="nome">Nome completo</label><input id="nome" autocomplete="name" /></div>
+      <div class="linha">
+        <div class="campo"><label for="email">E-mail</label><input id="email" type="email" autocomplete="email" /></div>
+        <div class="campo"><label for="telefone">Telefone</label><input id="telefone" type="tel" autocomplete="tel" placeholder="DDD + número" /></div>
+        <div class="campo"><label for="cidade">Cidade</label><input id="cidade" /></div>
+        <div class="campo"><label for="estado">Estado</label><select id="estado"><option value="">UF</option><option>AC</option><option>AL</option><option>AP</option><option>AM</option><option>BA</option><option>CE</option><option>DF</option><option>ES</option><option>GO</option><option>MA</option><option>MT</option><option>MS</option><option>MG</option><option>PA</option><option>PB</option><option>PR</option><option>PE</option><option>PI</option><option>RJ</option><option>RN</option><option>RS</option><option>RO</option><option>RR</option><option>SC</option><option>SP</option><option>SE</option><option>TO</option></select></div>
+      </div>
+      <div class="campo"><label>Você é</label><div class="opcoes"><label><input type="radio" name="perfil" value="Síndico Morador" />Síndico Morador</label><label><input type="radio" name="perfil" value="Síndico Profissional" />Síndico Profissional</label></div></div>
+      <div class="campo"><label for="condominios">Condomínios administrados</label><input id="condominios" type="number" min="1" step="1" value="1" /></div>
+      <div class="campo"><label>Você já é cliente da Duplique Santa Catarina?</label><div class="opcoes"><label><input type="radio" name="cliente" value="Sim" />Sim</label><label><input type="radio" name="cliente" value="Não" />Não</label></div></div>
+      <button type="submit">Ver resultado completo</button>
+      <p id="erro-lead">Preencha todos os campos com um e-mail válido.</p>
+      <p class="nota">Seus dados são usados apenas para gerar seu diagnóstico e para o nosso contato. Não compartilhamos com terceiros.</p>
+    </form>
+  </section>
+
+  <section class="card" id="resultado">
+    <div class="destaque"><p>Em 12 meses, mantido o índice atual, deixam de entrar</p><div class="num" id="r-ano"></div><p id="r-orcamento"></p></div>
+    <div class="grade">
+      <div class="item"><div class="num" id="r-mes"></div><p>a menos no caixa por mês</p></div>
+      <div class="item"><div class="num" id="r-unidades"></div><p>unidades inadimplentes, em média</p></div>
+      <div class="item"><div class="num" id="r-extra"></div><p>a mais por mês para cada unidade pagante, caso o valor seja rateado</p></div>
+      <div class="item"><div class="num" id="r-extra-ano"></div><p>a mais por ano para cada unidade pagante</p></div>
+    </div>
+    <div class="texto" id="r-texto"></div>
+    <a class="seguir" href="https://www.instagram.com/dupliquesantacatarina" target="_blank" rel="noopener">Acompanhe nossos conteúdos no Instagram</a>
+    <p class="nota">Simulação baseada apenas nos dados informados. Considera o índice constante por 12 meses e não inclui multa, juros, correção, acordos ou valores recuperados.</p>
+  </section>
+</main>
+
+<script>
+const brl = (v) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const num = (v) => v.toLocaleString("pt-BR", { maximumFractionDigits: 1 });
+const el = (id) => document.getElementById(id);
+const marcado = (nome) => document.querySelector('input[name="' + nome + '"]:checked')?.value || "";
+let calculo = null;
+
+function calcular(unidades, taxa, indice) {
+  const previsto = unidades * taxa;
+  const mes = previsto * indice / 100;
+  const extra = mes / (unidades * (1 - indice / 100));
+  return { unidades, taxa, indice, previsto, mes, extra };
+}
+
+function mensagem(cliente, cobranca, indice) {
+  const partes = [];
+  if (cliente === "Sim") partes.push("Você já é cliente da Duplique Santa Catarina, e isso é um avanço que coloca a sua gestão à frente.");
+  if (indice === 0) partes.push("Hoje não há impacto da inadimplência no seu caixa. O próximo passo é manter essa previsibilidade.");
+  if (cobranca === "Garantia de receita") {
+    partes.push("A Garantia de Receita é um fator positivo e um apoio importante para a previsibilidade do caixa e o cumprimento do orçamento.");
+    if (cliente !== "Sim") partes.push("Fique atento à escolha do fornecedor: a segurança dessa solução depende de uma empresa confiável, sólida e transparente.");
+  } else {
+    partes.push("A Garantia de Receita é um fator imprescindível para quem busca uma gestão profissional. Ela elimina as oscilações de caixa, garante receita para cumprir o planejamento orçamentário, ajuda a reduzir custos com contratos feitos fora das urgências e evita que questões financeiras interfiram na relação entre síndico e moradores.");
+    if (cliente !== "Sim") partes.push("Ao buscar essa solução, escolha com atenção um fornecedor confiável.");
+  }
+  return partes.join(" ");
+}
+
+el("form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const unidades = Number(el("unidades").value), taxa = Number(el("taxa").value);
+  const campo = el("indice").value, indice = Number(campo);
+  const valido = Number.isInteger(unidades) && unidades > 0 && taxa > 0 && campo !== "" && indice >= 0 && indice < 100 && marcado("cobranca");
+  el("erro").style.display = valido ? "none" : "block";
+  el("resultado").style.display = "none";
+  el("captura").style.display = valido ? "block" : "none";
+  if (!valido) return;
+  calculo = calcular(unidades, taxa, indice);
+  el("previa").textContent = brl(calculo.mes);
+  el("captura").scrollIntoView({ behavior: "smooth" });
+});
+
+// Se os dados mudarem, o resultado antigo some para não mostrar números desatualizados.
+el("form").addEventListener("input", () => {
+  el("captura").style.display = "none";
+  el("resultado").style.display = "none";
+});
+
+el("form-lead").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const v = (id) => el(id).value.trim();
+  const lead = { nome: v("nome"), email: v("email"), telefone: v("telefone"), cidade: v("cidade"), estado: v("estado"),
+    perfil: marcado("perfil"), qtdCondominios: v("condominios"), jaCliente: marcado("cliente") };
+  const valido = Object.values(lead).every(Boolean) && el("email").checkValidity();
+  el("erro-lead").style.display = valido ? "none" : "block";
+  if (!valido) return;
+
+  const c = calculo;
+  fetch("/submit-lead", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ ...lead, qtdUnidades: c.unidades, tipoCobranca: marcado("cobranca"), taxaMedia: c.taxa,
+      inadimplencia: c.indice, impactoMensal: Math.round(c.mes * 100) / 100, impactoAnual: Math.round(c.mes * 1200) / 100 }),
+  }).catch((err) => console.error("Não foi possível salvar o lead:", err));
+
+  el("r-ano").textContent = brl(c.mes * 12);
+  el("r-orcamento").textContent = "de um orçamento previsto de " + brl(c.previsto * 12) + " no ano";
+  el("r-mes").textContent = brl(c.mes);
+  el("r-unidades").textContent = num(c.unidades * c.indice / 100);
+  el("r-extra").textContent = brl(c.extra);
+  el("r-extra-ano").textContent = brl(c.extra * 12);
+  el("r-texto").textContent = mensagem(lead.jaCliente, marcado("cobranca"), c.indice);
+  el("captura").style.display = "none";
+  el("resultado").style.display = "block";
+  el("resultado").scrollIntoView({ behavior: "smooth" });
+});
+</script>
+</body>
+</html>
